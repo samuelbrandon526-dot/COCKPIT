@@ -1,0 +1,7 @@
+{
+  "appId": "com.cockpit.app",
+  "appName": "COCKPIT",
+  "webDir": "www",
+  "server": { "androidScheme": "https" },
+  "android": { "backgroundColor": "#0b1220" }
+}
