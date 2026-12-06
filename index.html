@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14233a">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+<title>COCKPIT</title>
+</head>
+<body>
+
+<!-- En-tête : date, état de la journée, accès aux réglages -->
+<header class="entete">
+  <div>
+    <p class="marque">COCKPIT</p>
+    <p id="date-jour" class="date"></p>
+    <p id="etat-jour" class="etat"></p>
+  </div>
+  <button id="btn-reglages" class="icone" aria-label="Ouvrir les réglages">⚙</button>
+</header>
+
+<main>
+
+  <!-- 1. DASHBOARD -->
+  <section id="vue-dashboard" class="vue actif">
+    <div class="score-bloc">
+      <span id="score-jour" class="score">0</span>
+      <span class="score-legende">points aujourd'hui</span>
+      <span id="indice-jour" class="indice"></span>
+    </div>
+    <div class="duo">
+      <div class="mini"><b id="taux-jour">0 %</b><span>réussite du jour</span></div>
+      <div class="mini"><b id="streak-jour">0</b><span>jours de série</span></div>
+    </div>
+
+    <h2>Actions du jour</h2>
+    <div id="liste-actions" class="grille-actions"></div>
+
+    <h2>Malus prévus à la clôture</h2>
+    <ul id="liste-malus" class="liste"></ul>
+
+    <h2>Tâches planifiées du jour</h2>
+    <div class="ligne-saisie">
+      <input id="saisie-tache-jour" type="text" placeholder="Nouvelle tâche pour aujourd'hui">
+      <button id="ajout-tache-jour" class="btn">Ajouter</button>
+    </div>
+    <ul id="liste-taches-jour" class="liste"></ul>
+
+    <h2>Habitudes</h2>
+    <div class="ligne-saisie">
+      <input id="saisie-habitude" type="text" placeholder="Nouvelle habitude">
+      <button id="ajout-habitude" class="btn">Ajouter</button>
+    </div>
+    <ul id="liste-habitudes" class="liste"></ul>
+
+    <button id="btn-cloturer" class="btn-cloture">Clôturer la journée</button>
+  </section>
+
+  <!-- 2. NOTES & MOYENNE -->
+  <section id="vue-notes" class="vue">
+    <div class="score-bloc">
+      <span id="moyenne" class="score">—</span>
+      <span class="score-legende">moyenne pondérée sur 20</span>
+      <span id="ecart-objectif" class="indice"></span>
+      <span id="bilan-validation" class="indice"></span>
+    </div>
+    <div class="ligne-saisie">
+      <label class="champ">Objectif de moyenne
+        <input id="objectif-moyenne" type="number" min="0" max="20" step="0.1" value="15"></label>
+      <label class="champ">Poids du CC (%)
+        <input id="poids-cc" type="number" min="0" max="100" step="5" value="40"></label>
+      <label class="champ">Validée dès
+        <input id="seuil-validation" type="number" min="0" max="20" step="0.5" value="10"></label>
+    </div>
+    <p class="etat">Moyenne d'une matière = CC × poids + partiel × (100 − poids). Le partiel est la session normale. Avec une seule note, elle sert de moyenne provisoire.</p>
+
+    <h2>Ajouter une matière</h2>
+    <div class="ligne-saisie">
+      <input id="matiere-nom" type="text" placeholder="Nom">
+      <input id="matiere-credits" type="number" min="0.5" step="0.5" placeholder="Crédits">
+      <button id="ajout-matiere" class="btn">Ajouter</button>
+    </div>
+
+    <h2>Saisir les notes d'une matière</h2>
+    <div class="ligne-saisie">
+      <select id="note-matiere"></select>
+      <input id="note-cc" type="number" min="0" max="20" step="0.25" placeholder="Note CC /20">
+      <input id="note-partiel" type="number" min="0" max="20" step="0.25" placeholder="Partiel /20">
+      <button id="ajout-note" class="btn">Enregistrer</button>
+    </div>
+    <div id="liste-matieres"></div>
+  </section>
+
+  <!-- 3. TRAVAIL -->
+  <section id="vue-travail" class="vue">
+    <h2>Pomodoro</h2>
+    <div class="pomodoro">
+      <span id="pomodoro-phase" class="score-legende">Travail</span>
+      <span id="pomodoro-temps" class="score">25:00</span>
+      <span id="pomodoro-compteur" class="indice">0 session aujourd'hui</span>
+      <div class="ligne-saisie">
+        <button id="pomo-demarrer" class="btn">Démarrer</button>
+        <button id="pomo-pause" class="btn clair">Pause</button>
+        <button id="pomo-reset" class="btn clair">Réinitialiser</button>
+      </div>
+      <div class="ligne-saisie">
+        <label class="champ">Travail (min)<input id="pomo-travail" type="number" min="1" value="25"></label>
+        <label class="champ">Pause (min)<input id="pomo-repos" type="number" min="1" value="5"></label>
+      </div>
+    </div>
+
+    <h2>Matrice d'Eisenhower</h2>
+    <div class="ligne-saisie">
+      <input id="eisen-titre" type="text" placeholder="Nouvelle tâche">
+      <select id="eisen-quadrant">
+        <option value="UI">Urgent et important</option>
+        <option value="I">Important</option>
+        <option value="U">Urgent</option>
+        <option value="N">Ni urgent ni important</option>
+      </select>
+      <button id="ajout-eisen" class="btn">Ajouter</button>
+    </div>
+    <div class="eisen">
+      <div class="quad" data-q="UI"><h3>Urgent et important</h3><ul class="liste"></ul></div>
+      <div class="quad" data-q="I"><h3>Important</h3><ul class="liste"></ul></div>
+      <div class="quad" data-q="U"><h3>Urgent</h3><ul class="liste"></ul></div>
+      <div class="quad" data-q="N"><h3>Ni urgent ni important</h3><ul class="liste"></ul></div>
+    </div>
+
+    <h2>À faire</h2>
+    <div class="ligne-saisie">
+      <input id="todo-titre" type="text" placeholder="Titre">
+      <input id="todo-echeance" type="date">
+      <button id="ajout-todo" class="btn">Ajouter</button>
+    </div>
+    <ul id="liste-todo" class="liste"></ul>
+  </section>
+
+  <!-- 4. ÉVOLUTION -->
+  <section id="vue-evolution" class="vue">
+    <div class="duo">
+      <div class="mini"><b id="evo-score">0</b><span>score du jour</span></div>
+      <div class="mini"><b id="evo-indice">—</b><span>vs hier</span></div>
+      <div class="mini"><b id="evo-taux">0 %</b><span>réussite</span></div>
+      <div class="mini"><b id="evo-streak">0</b><span>jours de série</span></div>
+    </div>
+    <div class="ligne-saisie">
+      <button class="btn periode actif" data-jours="7">7 jours</button>
+      <button class="btn periode clair" data-jours="30">30 jours</button>
+    </div>
+    <canvas id="courbe" width="640" height="320" aria-label="Courbe d'évolution du score"></canvas>
+    <h2>Journées clôturées</h2>
+    <ul id="historique-jours" class="liste"></ul>
+  </section>
+
+  <!-- 5. SOMMEIL -->
+  <section id="vue-sommeil" class="vue">
+    <div class="score-bloc">
+      <span id="sommeil-duree" class="score">—</span>
+      <span class="score-legende">dernière nuit</span>
+      <span id="sommeil-regularite" class="indice"></span>
+    </div>
+    <div class="ligne-saisie">
+      <label class="champ">Coucher<input id="sommeil-coucher" type="time"></label>
+      <label class="champ">Lever<input id="sommeil-lever" type="time"></label>
+      <button id="ajout-sommeil" class="btn">Enregistrer</button>
+    </div>
+    <label class="champ">Objectif de sommeil (heures)
+      <input id="objectif-sommeil" type="number" min="1" max="14" step="0.5" value="8">
+    </label>
+    <h2>Historique</h2>
+    <ul id="historique-sommeil" class="liste"></ul>
+  </section>
+
+</main>
+
+<!-- Navigation par onglets -->
+<nav class="onglets" aria-label="Navigation principale">
+  <button class="onglet actif" data-vue="dashboard">Accueil</button>
+  <button class="onglet" data-vue="notes">Notes</button>
+  <button class="onglet" data-vue="travail">Travail</button>
+  <button class="onglet" data-vue="evolution">Évolution</button>
+  <button class="onglet" data-vue="sommeil">Sommeil</button>
+</nav>
+
+<!-- Réglages : export / import JSON -->
+<dialog id="dlg-reglages">
+  <h2>Réglages</h2>
+  <p>Tes données restent sur cet appareil. Exporte-les régulièrement pour avoir une sauvegarde.</p>
+  <button id="btn-export" class="btn">Exporter en JSON</button>
+  <label class="btn clair" for="fichier-import">Importer un fichier JSON</label>
+  <input id="fichier-import" type="file" accept="application/json" hidden>
+  <p id="msg-reglages" class="etat" role="status"></p>
+  <button id="btn-fermer" class="btn clair">Fermer</button>
+</dialog>
+
+<script src="db.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
